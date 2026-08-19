@@ -72,8 +72,6 @@ src/
 │       │   ├── EntityEditor.tsx      # Entity creation and editing modal
 │       │   ├── RelationshipEditor.tsx# Relationship configuration modal
 │       │   └── entity-data.ts        # Type definitions and geometry calculation helpers
-│       ├── figma/
-│       │   └── ImageWithFallback.tsx # Image loader with fallback handling
 │       └── ui/                       # Base UI component primitives
 ├── styles/                           # Tailwind CSS and theme configuration
 └── main.tsx                          # Application entry point
