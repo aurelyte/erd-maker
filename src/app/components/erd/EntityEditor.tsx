@@ -23,10 +23,13 @@ import { type Attribute, type AttributeKind, type Entity, makeId } from "./entit
 
 interface EntityEditorProps {
   open: boolean;
-  /** The entity being edited, or null when creating a new one. */
   entity: Entity | null;
   onSave: (entity: Entity) => void;
   onClose: () => void;
+}
+
+interface EditableAttribute extends Attribute {
+  _key: string;
 }
 
 const KIND_OPTIONS: { value: AttributeKind; label: string }[] = [
@@ -36,35 +39,44 @@ const KIND_OPTIONS: { value: AttributeKind; label: string }[] = [
   { value: "unique", label: "Unique" },
 ];
 
-function blankAttribute(): Attribute & { _key: string } {
-  return { _key: makeId("attr"), name: "", kind: "normal" } as Attribute & { _key: string };
+function createEmptyAttribute(): EditableAttribute {
+  return { _key: makeId("attr"), name: "", kind: "normal" };
 }
 
 export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProps) {
   const [name, setName] = useState("");
   const [weak, setWeak] = useState(false);
-  const [attributes, setAttributes] = useState<(Attribute & { _key: string })[]>([]);
+  const [attributes, setAttributes] = useState<EditableAttribute[]>([]);
 
   useEffect(() => {
     if (!open) return;
     setName(entity?.name ?? "");
     setWeak(entity?.weak ?? false);
     setAttributes(
-      (entity?.attributes ?? [{ name: "id", kind: "pk" }]).map((a) => ({
-        ...a,
+      (entity?.attributes ?? [{ name: "id", kind: "pk" }]).map((attr) => ({
+        ...attr,
         _key: makeId("attr"),
       })),
     );
   }, [open, entity]);
 
-  const updateAttr = (key: string, patch: Partial<Attribute>) =>
+  const handleUpdateAttribute = (key: string, patch: Partial<Attribute>) => {
     setAttributes((prev) =>
-      prev.map((a) => (a._key === key ? { ...a, ...patch } : a)),
+      prev.map((attr) => (attr._key === key ? { ...attr, ...patch } : attr)),
     );
+  };
+
+  const handleAddAttribute = () => {
+    setAttributes((prev) => [...prev, createEmptyAttribute()]);
+  };
+
+  const handleRemoveAttribute = (key: string) => {
+    setAttributes((prev) => prev.filter((attr) => attr._key !== key));
+  };
 
   const handleSave = () => {
-    const cleaned: Attribute[] = attributes
-      .filter((a) => a.name.trim() !== "")
+    const cleanedAttributes: Attribute[] = attributes
+      .filter((attr) => attr.name.trim() !== "")
       .map(({ _key, ...rest }) => ({
         ...rest,
         name: rest.name.trim(),
@@ -79,17 +91,17 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
       x: entity?.x ?? 60,
       y: entity?.y ?? 60,
       width: entity?.width ?? 300,
-      attributes: cleaned,
+      attributes: cleanedAttributes,
     });
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{entity ? "Edit entity" : "New entity"}</DialogTitle>
           <DialogDescription>
-            Define the entity name, its attributes, and mark primary / foreign keys.
+            Define the entity name, its attributes, and mark primary or foreign keys.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,7 +130,7 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => setAttributes((p) => [...p, blankAttribute()])}
+                onClick={handleAddAttribute}
               >
                 <Plus className="size-4" /> Add attribute
               </Button>
@@ -132,21 +144,23 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
                 >
                   <Input
                     value={attr.name}
-                    onChange={(e) => updateAttr(attr._key, { name: e.target.value })}
+                    onChange={(e) => handleUpdateAttribute(attr._key, { name: e.target.value })}
                     placeholder="attribute_name"
                     className="min-w-[140px] flex-1"
                   />
                   <Select
                     value={attr.kind}
-                    onValueChange={(v) => updateAttr(attr._key, { kind: v as AttributeKind })}
+                    onValueChange={(value) =>
+                      handleUpdateAttribute(attr._key, { kind: value as AttributeKind })
+                    }
                   >
                     <SelectTrigger className="w-[140px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {KIND_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
+                      {KIND_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -155,7 +169,9 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
                   {attr.kind === "fk" && (
                     <Input
                       value={attr.references ?? ""}
-                      onChange={(e) => updateAttr(attr._key, { references: e.target.value })}
+                      onChange={(e) =>
+                        handleUpdateAttribute(attr._key, { references: e.target.value })
+                      }
                       placeholder="TABLE.id"
                       className="w-[140px]"
                     />
@@ -164,7 +180,9 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
                   <label className="flex items-center gap-1 whitespace-nowrap text-sm text-muted-foreground">
                     <Switch
                       checked={!!attr.partialKey}
-                      onCheckedChange={(c) => updateAttr(attr._key, { partialKey: c })}
+                      onCheckedChange={(checked) =>
+                        handleUpdateAttribute(attr._key, { partialKey: checked })
+                      }
                     />
                     part of PK
                   </label>
@@ -173,9 +191,7 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
                     type="button"
                     aria-label="Remove attribute"
                     className="rounded p-1.5 text-muted-foreground hover:bg-accent"
-                    onClick={() =>
-                      setAttributes((p) => p.filter((a) => a._key !== attr._key))
-                    }
+                    onClick={() => handleRemoveAttribute(attr._key)}
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -198,3 +214,4 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
     </Dialog>
   );
 }
+

@@ -1,79 +1,81 @@
 # ERD Maker
 
-An interactive **Entity Relationship Diagram** builder that renders database schemas
-using **Crow's Foot notation**. It ships preloaded with the `midnight_meridian`
-schema (a small point-of-sale database) and lets you edit it — or build your own
-diagram from scratch — right in the browser.
+An interactive Entity Relationship Diagram (ERD) builder that renders database schemas using Crow's Foot notation. It provides a blank canvas to construct, configure, and inspect relational schemas directly in the browser.
 
-Built with **React**, **TypeScript**, and **Tailwind CSS**.
-
-![ERD Maker](src/imports/_14B054B5-5B7A-40F1-9B7B-030318CFB3C0_.png)
+Built with React, TypeScript, Vite, and Tailwind CSS.
 
 ---
 
-## What is this?
+## Features
 
-A visual tool for designing and documenting relational database schemas. Each entity
-is drawn as a table with its attributes; keys and relationships are marked with
-standard ERD conventions:
-
-- **Primary keys** — key icon, underlined, `PK` badge
-- **Foreign keys** — link icon, `FK` badge (with the referenced `TABLE.id`)
-- **Unique attributes** — `U` badge
-- **Weak entities** — dashed double outline
-- **Relationships** — Crow's Foot connectors that auto-route between boxes:
-  - `|` = exactly one
-  - `○<` = zero or many
-  - a **double line** marks an *identifying* relationship
-
-Everything is data-driven and lives in React state, so edits update the diagram
-instantly.
+- **Entity Management**: Define entities, mark weak entities, and configure attributes with data types and constraints.
+- **Attributes & Keys**:
+  - Primary Key (`PK` badge, underlined)
+  - Foreign Key (`FK` badge, target reference)
+  - Unique Constraint (`U` badge)
+  - Composite Key support (`part of PK` flag)
+- **Relationships**:
+  - Crow's Foot notation markers (Exactly one `|`, Zero or many `0..<`)
+  - Identifying relationships (rendered with double line)
+  - Inline relationship labels
+- **Interactive Canvas**: Drag and drop entities with dynamic connector recalculation.
+- **Canvas Reset**: Clear all entities and relationships to return to a blank canvas.
 
 ---
 
-## How to use it
+## Getting Started
 
-### Run locally
+### Prerequisites
 
-> Requires [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/).
+- Node.js (v18 or higher)
+- npm or pnpm
+
+### Installation & Development
 
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
-Then open the URL printed in the terminal.
+### Production Build
 
-### Build a diagram
-
-- **Drag** any entity by its header to reposition it. Connectors follow automatically.
-- **Add entity** — opens a form to set the entity name, mark it as a *weak entity*,
-  and add attributes. For each attribute you can choose its kind
-  (Attribute / Primary key / Foreign key / Unique), point a foreign key at a
-  `TABLE.id`, and toggle *part of PK* for composite keys.
-- **Add relationship** — pick the two entities, give it a label, set each side's
-  cardinality (exactly one / zero or many), and optionally mark it as an
-  *identifying* relationship (rendered as a double line).
-- **Edit / delete** — use the pencil and trash icons on an entity's header, or
-  click any relationship line to edit or remove it.
-- **Reset** — restores the original `midnight_meridian` schema.
+```bash
+npm run build
+```
 
 ---
 
-## Project structure
+## Usage
+
+1. **Add Entity**: Click **Add entity** to create an entity. Enter the entity name, toggle whether it is a weak entity, and add attributes with their respective key constraints.
+2. **Add Relationship**: Click **Add relationship** (requires at least two entities). Select the parent and child entities, specify cardinalities for each end, add a label, and mark if the relationship is identifying.
+3. **Move Entities**: Drag any entity card by its header to position it on the canvas. Connected relationship lines update automatically.
+4. **Edit / Remove**:
+   - Click the pencil or trash icon on an entity card header to edit attributes or delete the entity.
+   - Click directly on a relationship connector line to edit or delete the relationship.
+5. **Reset Canvas**: Click **Reset** to clear all entities and relationships.
+
+---
+
+## Project Structure
 
 ```
-src/app/
-├─ App.tsx                          # entry point → renders <ErdBuilder />
-└─ components/erd/
-   ├─ ErdBuilder.tsx                # owns state, toolbar, and dialogs
-   ├─ ErdDiagram.tsx                # canvas + legend
-   ├─ EntityCard.tsx                # a draggable entity box
-   ├─ CrowsFootConnector.tsx        # SVG relationship connectors
-   ├─ EntityEditor.tsx              # add / edit entity dialog
-   ├─ RelationshipEditor.tsx        # add / edit relationship dialog
-   └─ entity-data.ts               # types, seed schema, and geometry helpers
+src/
+├── app/
+│   ├── App.tsx                       # Main application shell
+│   └── components/
+│       ├── erd/
+│       │   ├── ErdBuilder.tsx        # Canvas state, toolbar, and dialog managers
+│       │   ├── ErdDiagram.tsx        # Canvas rendering, SVG layer, and notation legend
+│       │   ├── EntityCard.tsx        # Draggable entity card component
+│       │   ├── CrowsFootConnector.tsx# SVG Crow's Foot connector lines and markers
+│       │   ├── EntityEditor.tsx      # Entity creation and editing modal
+│       │   ├── RelationshipEditor.tsx# Relationship configuration modal
+│       │   └── entity-data.ts        # Type definitions and geometry calculation helpers
+│       ├── figma/
+│       │   └── ImageWithFallback.tsx # Image loader with fallback handling
+│       └── ui/                       # Base UI component primitives
+├── styles/                           # Tailwind CSS and theme configuration
+└── main.tsx                          # Application entry point
 ```
 
-The seed schema and its relationships are defined in `entity-data.ts` — edit that
-file to change the starting diagram.

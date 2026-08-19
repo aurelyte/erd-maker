@@ -29,14 +29,14 @@ interface RelationshipEditorProps {
   open: boolean;
   relationship: Relationship | null;
   entities: Entity[];
-  onSave: (rel: Relationship) => void;
+  onSave: (relationship: Relationship) => void;
   onDelete?: (id: string) => void;
   onClose: () => void;
 }
 
 const CARDINALITIES: { value: Cardinality; label: string }[] = [
-  { value: "one", label: "exactly one ( | )" },
-  { value: "zero-or-many", label: "zero or many ( ○< )" },
+  { value: "one", label: "Exactly one ( | )" },
+  { value: "zero-or-many", label: "Zero or many ( 0..< )" },
 ];
 
 export function RelationshipEditor({
@@ -64,7 +64,7 @@ export function RelationshipEditor({
     setIdentifying(relationship?.identifying ?? false);
   }, [open, relationship, entities]);
 
-  const canSave = from && to && from !== to;
+  const canSave = Boolean(from && to && from !== to);
 
   const handleSave = () => {
     if (!canSave) return;
@@ -80,12 +80,12 @@ export function RelationshipEditor({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{relationship ? "Edit relationship" : "New relationship"}</DialogTitle>
           <DialogDescription>
-            Connect two entities and set their cardinalities (Crow's Foot notation).
+            Connect two entities and configure their cardinalities.
           </DialogDescription>
         </DialogHeader>
 
@@ -109,9 +109,9 @@ export function RelationshipEditor({
                   <SelectValue placeholder="Select entity" />
                 </SelectTrigger>
                 <SelectContent>
-                  {entities.map((e) => (
-                    <SelectItem key={e.id} value={e.id}>
-                      {e.name}
+                  {entities.map((entity) => (
+                    <SelectItem key={entity.id} value={entity.id}>
+                      {entity.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -124,9 +124,9 @@ export function RelationshipEditor({
                   <SelectValue placeholder="Select entity" />
                 </SelectTrigger>
                 <SelectContent>
-                  {entities.map((e) => (
-                    <SelectItem key={e.id} value={e.id}>
-                      {e.name}
+                  {entities.map((entity) => (
+                    <SelectItem key={entity.id} value={entity.id}>
+                      {entity.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -139,15 +139,15 @@ export function RelationshipEditor({
               <Label>From cardinality</Label>
               <Select
                 value={fromCardinality}
-                onValueChange={(v) => setFromCardinality(v as Cardinality)}
+                onValueChange={(value) => setFromCardinality(value as Cardinality)}
               >
                 <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {CARDINALITIES.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
+                  {CARDINALITIES.map((cardinalityOption) => (
+                    <SelectItem key={cardinalityOption.value} value={cardinalityOption.value}>
+                      {cardinalityOption.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -157,15 +157,15 @@ export function RelationshipEditor({
               <Label>To cardinality</Label>
               <Select
                 value={toCardinality}
-                onValueChange={(v) => setToCardinality(v as Cardinality)}
+                onValueChange={(value) => setToCardinality(value as Cardinality)}
               >
                 <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {CARDINALITIES.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
+                  {CARDINALITIES.map((cardinalityOption) => (
+                    <SelectItem key={cardinalityOption.value} value={cardinalityOption.value}>
+                      {cardinalityOption.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -206,3 +206,4 @@ export function RelationshipEditor({
     </Dialog>
   );
 }
+

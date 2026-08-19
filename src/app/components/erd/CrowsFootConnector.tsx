@@ -15,55 +15,55 @@ interface CrowsFootConnectorProps {
   identifying?: boolean;
 }
 
-const STROKE = "var(--foreground)";
-const IDENTIFYING_STROKE = "var(--chart-4)";
+const STROKE_DEFAULT = "var(--foreground)";
+const STROKE_IDENTIFYING = "var(--chart-4)";
 
-// Draw Crow's Foot notation at an endpoint.
-// `p` is the endpoint (on the entity edge); `dir` is the unit vector pointing
-// away from the entity, back along the line toward the relationship.
-function endpointMarker(
-  p: Point,
-  dir: Point,
+function renderEndpointMarker(
+  point: Point,
+  direction: Point,
   cardinality: Cardinality,
   stroke: string,
 ) {
-  const perp = { x: -dir.y, y: dir.x };
-  const el = (mult: number) => ({ x: p.x + dir.x * mult, y: p.y + dir.y * mult });
+  const perp = { x: -direction.y, y: direction.x };
+  const offsetPoint = (multiplier: number) => ({
+    x: point.x + direction.x * multiplier,
+    y: point.y + direction.y * multiplier,
+  });
 
   if (cardinality === "one") {
-    const c = el(12);
+    const center = offsetPoint(12);
     return (
       <line
-        x1={c.x + perp.x * 9}
-        y1={c.y + perp.y * 9}
-        x2={c.x - perp.x * 9}
-        y2={c.y - perp.y * 9}
+        x1={center.x + perp.x * 9}
+        y1={center.y + perp.y * 9}
+        x2={center.x - perp.x * 9}
+        y2={center.y - perp.y * 9}
         stroke={stroke}
         strokeWidth={2}
       />
     );
   }
 
-  // zero-or-many: crow's foot (three prongs) at the edge + a circle behind it.
   const spread = 11;
-  const foot = el(14);
-  const circle = el(22);
+  const foot = offsetPoint(14);
+  const circle = offsetPoint(22);
+
   return (
     <g>
-      <line x1={foot.x} y1={foot.y} x2={p.x} y2={p.y} stroke={stroke} strokeWidth={2} />
+      <line x1={foot.x} y1={foot.y} x2={point.x} y2={point.y} stroke={stroke} strokeWidth={2} />
       <line
         x1={foot.x}
         y1={foot.y}
-        x2={p.x + perp.x * spread}
-        y2={p.y + perp.y * spread}
+        x2={point.x + perp.x * spread}
+        y2={point.y + perp.y * spread}
         stroke={stroke}
         strokeWidth={2}
       />
       <line
         x1={foot.x}
         y1={foot.y}
-        x2={p.x - perp.x * spread}
-        y2={p.y - perp.y * spread}
+        x2={point.x - perp.x * spread}
+        y2={point.y - perp.y * spread}
         stroke={stroke}
         strokeWidth={2}
       />
@@ -79,11 +79,11 @@ function endpointMarker(
   );
 }
 
-function unit(from: Point, to: Point): Point {
+function calculateUnitVector(from: Point, to: Point): Point {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const len = Math.hypot(dx, dy) || 1;
-  return { x: dx / len, y: dy / len };
+  const length = Math.hypot(dx, dy) || 1;
+  return { x: dx / length, y: dy / length };
 }
 
 export function CrowsFootConnector({
@@ -94,17 +94,17 @@ export function CrowsFootConnector({
   label,
   identifying,
 }: CrowsFootConnectorProps) {
-  const stroke = identifying ? IDENTIFYING_STROKE : STROKE;
+  const stroke = identifying ? STROKE_IDENTIFYING : STROKE_DEFAULT;
 
   const fromCenter = rectCenter(fromRect);
   const toCenter = rectCenter(toRect);
   const start = rectEdgePoint(fromRect, toCenter);
   const end = rectEdgePoint(toRect, fromCenter);
 
-  const startDir = unit(start, end);
-  const endDir = unit(end, start);
+  const startDir = calculateUnitVector(start, end);
+  const endDir = calculateUnitVector(end, start);
 
-  const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+  const midpoint = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
 
   return (
     <g>
@@ -139,10 +139,10 @@ export function CrowsFootConnector({
         />
       )}
 
-      {endpointMarker(start, startDir, fromCardinality, stroke)}
-      {endpointMarker(end, endDir, toCardinality, stroke)}
+      {renderEndpointMarker(start, startDir, fromCardinality, stroke)}
+      {renderEndpointMarker(end, endDir, toCardinality, stroke)}
 
-      <g transform={`translate(${mid.x}, ${mid.y})`}>
+      <g transform={`translate(${midpoint.x}, ${midpoint.y})`}>
         <rect
           x={-(label.length * 3.6 + 8)}
           y={-12}
@@ -166,3 +166,4 @@ export function CrowsFootConnector({
     </g>
   );
 }
+

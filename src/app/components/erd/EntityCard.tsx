@@ -5,7 +5,6 @@ import {
   type Entity,
   HEADER_HEIGHT,
   ROW_HEIGHT,
-  entityHeight,
 } from "./entity-data";
 
 interface EntityCardProps {
@@ -16,6 +15,13 @@ interface EntityCardProps {
   onDelete?: (id: string) => void;
 }
 
+interface DragState {
+  startX: number;
+  startY: number;
+  origX: number;
+  origY: number;
+}
+
 export function EntityCard({
   entity,
   interactive,
@@ -23,14 +29,13 @@ export function EntityCard({
   onEdit,
   onDelete,
 }: EntityCardProps) {
-  const height = entityHeight(entity);
-  const drag = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const dragRef = useRef<DragState | null>(null);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive || !onMove) return;
     e.preventDefault();
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    drag.current = {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
       origX: entity.x,
@@ -38,17 +43,19 @@ export function EntityCard({
     };
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!drag.current || !onMove) return;
-    const nx = drag.current.origX + (e.clientX - drag.current.startX);
-    const ny = drag.current.origY + (e.clientY - drag.current.startY);
-    onMove(entity.id, Math.max(0, Math.round(nx)), Math.max(0, Math.round(ny)));
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current || !onMove) return;
+    const nextX = dragRef.current.origX + (e.clientX - dragRef.current.startX);
+    const nextY = dragRef.current.origY + (e.clientY - dragRef.current.startY);
+    onMove(entity.id, Math.max(0, Math.round(nextX)), Math.max(0, Math.round(nextY)));
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (!drag.current) return;
-    (e.target as HTMLElement).releasePointerCapture(e.pointerId);
-    drag.current = null;
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragRef.current = null;
   };
 
   return (
@@ -64,7 +71,6 @@ export function EntityCard({
         }
       >
         <div className="overflow-hidden rounded-md border border-border bg-card shadow-sm">
-          {/* Header — also the drag handle */}
           <div
             className={`flex items-center justify-between bg-primary px-3 text-primary-foreground ${
               interactive ? "cursor-grab active:cursor-grabbing" : ""
@@ -107,13 +113,12 @@ export function EntityCard({
             </span>
           </div>
 
-          {/* Attribute rows */}
           <div>
             {entity.attributes.map((attr, index) => {
               const isKey = attr.kind === "pk" || attr.partialKey;
               return (
                 <div
-                  key={attr.name + index}
+                  key={`${attr.name}-${index}`}
                   className="flex items-center gap-2 px-3"
                   style={{
                     height: ROW_HEIGHT,
@@ -177,3 +182,4 @@ export function EntityCard({
     </div>
   );
 }
+

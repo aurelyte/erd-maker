@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { KeyRound, Link2 } from "lucide-react";
 import { EntityCard } from "./EntityCard";
 import { CrowsFootConnector } from "./CrowsFootConnector";
@@ -28,7 +29,10 @@ export function ErdDiagram({
   onDeleteEntity,
   onEditRelationship,
 }: ErdDiagramProps) {
-  const byId = new Map(entities.map((e) => [e.id, e]));
+  const entityMap = useMemo(
+    () => new Map(entities.map((entity) => [entity.id, entity])),
+    [entities],
+  );
 
   return (
     <div className="overflow-auto rounded-xl border border-border bg-muted/30 p-4">
@@ -43,9 +47,10 @@ export function ErdDiagram({
           viewBox={`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`}
         >
           {relationships.map((rel) => {
-            const from = byId.get(rel.from);
-            const to = byId.get(rel.to);
+            const from = entityMap.get(rel.from);
+            const to = entityMap.get(rel.to);
             if (!from || !to) return null;
+
             return (
               <g
                 key={rel.id}
@@ -75,10 +80,18 @@ export function ErdDiagram({
             onDelete={onDeleteEntity}
           />
         ))}
+
+        {entities.length === 0 && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+            <p className="text-sm font-medium">Canvas is blank</p>
+            <p className="text-xs">Click &quot;Add entity&quot; to create your first entity.</p>
+          </div>
+        )}
       </div>
     </div>
   );
 }
+
 
 export function ErdLegend() {
   return (
@@ -111,8 +124,9 @@ export function ErdLegend() {
           <line x1="24" y1="8" x2="34" y2="2" stroke="var(--foreground)" strokeWidth={2} />
           <line x1="24" y1="8" x2="34" y2="14" stroke="var(--foreground)" strokeWidth={2} />
         </svg>
-        one — to — many
+        One to many
       </span>
     </div>
   );
 }
+

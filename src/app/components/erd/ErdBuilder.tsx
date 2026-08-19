@@ -7,60 +7,95 @@ import { RelationshipEditor } from "./RelationshipEditor";
 import {
   type Entity,
   type Relationship,
-  entities as seedEntities,
-  relationships as seedRelationships,
+  initialEntities,
+  initialRelationships,
 } from "./entity-data";
 
-const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+interface ModalState<T> {
+  open: boolean;
+  data: T | null;
+}
 
 export function ErdBuilder() {
-  const [entities, setEntities] = useState<Entity[]>(() => clone(seedEntities));
+  const [entities, setEntities] = useState<Entity[]>(() =>
+    structuredClone(initialEntities),
+  );
   const [relationships, setRelationships] = useState<Relationship[]>(() =>
-    clone(seedRelationships),
+    structuredClone(initialRelationships),
   );
 
-  const [entityDialog, setEntityDialog] = useState<{ open: boolean; entity: Entity | null }>({
+  const [entityModal, setEntityModal] = useState<ModalState<Entity>>({
     open: false,
-    entity: null,
-  });
-  const [relDialog, setRelDialog] = useState<{ open: boolean; rel: Relationship | null }>({
-    open: false,
-    rel: null,
+    data: null,
   });
 
-  const moveEntity = (id: string, x: number, y: number) =>
-    setEntities((prev) => prev.map((e) => (e.id === id ? { ...e, x, y } : e)));
+  const [relationshipModal, setRelationshipModal] = useState<ModalState<Relationship>>({
+    open: false,
+    data: null,
+  });
 
-  const saveEntity = (entity: Entity) => {
+  const handleMoveEntity = (id: string, x: number, y: number) => {
+    setEntities((prev) =>
+      prev.map((entity) => (entity.id === id ? { ...entity, x, y } : entity)),
+    );
+  };
+
+  const handleSaveEntity = (entity: Entity) => {
     setEntities((prev) => {
-      const exists = prev.some((e) => e.id === entity.id);
-      return exists ? prev.map((e) => (e.id === entity.id ? entity : e)) : [...prev, entity];
+      const exists = prev.some((item) => item.id === entity.id);
+      if (exists) {
+        return prev.map((item) => (item.id === entity.id ? entity : item));
+      }
+      const index = prev.length;
+      const col = index % 3;
+      const row = Math.floor(index / 3);
+      const defaultX = entity.x === 60 ? 40 + col * 360 : entity.x;
+      const defaultY = entity.y === 60 ? 40 + row * 280 : entity.y;
+      return [...prev, { ...entity, x: Math.min(defaultX, 800), y: Math.min(defaultY, 600) }];
     });
-    setEntityDialog({ open: false, entity: null });
+    setEntityModal({ open: false, data: null });
   };
 
-  const deleteEntity = (id: string) => {
-    setEntities((prev) => prev.filter((e) => e.id !== id));
-    setRelationships((prev) => prev.filter((r) => r.from !== id && r.to !== id));
+  const handleDeleteEntity = (id: string) => {
+    setEntities((prev) => prev.filter((entity) => entity.id !== id));
+    setRelationships((prev) =>
+      prev.filter((rel) => rel.from !== id && rel.to !== id),
+    );
   };
 
-  const saveRelationship = (rel: Relationship) => {
+  const handleSaveRelationship = (relationship: Relationship) => {
     setRelationships((prev) => {
-      const exists = prev.some((r) => r.id === rel.id);
-      return exists ? prev.map((r) => (r.id === rel.id ? rel : r)) : [...prev, rel];
+      const exists = prev.some((item) => item.id === relationship.id);
+      return exists
+        ? prev.map((item) => (item.id === relationship.id ? relationship : item))
+        : [...prev, relationship];
     });
-    setRelDialog({ open: false, rel: null });
+    setRelationshipModal({ open: false, data: null });
   };
 
-  const deleteRelationship = (id: string) => {
-    setRelationships((prev) => prev.filter((r) => r.id !== id));
-    setRelDialog({ open: false, rel: null });
+  const handleDeleteRelationship = (id: string) => {
+    setRelationships((prev) => prev.filter((rel) => rel.id !== id));
+    setRelationshipModal({ open: false, data: null });
   };
 
-  const reset = () => {
-    setEntities(clone(seedEntities));
-    setRelationships(clone(seedRelationships));
+  const handleReset = () => {
+    setEntities([]);
+    setRelationships([]);
+    setEntityModal({ open: false, data: null });
+    setRelationshipModal({ open: false, data: null });
   };
+
+  const handleOpenEntityEditor = (id?: string) => {
+    const targetEntity = id ? entities.find((entity) => entity.id === id) ?? null : null;
+    setEntityModal({ open: true, data: targetEntity });
+  };
+
+  const handleOpenRelationshipEditor = (id?: string) => {
+    const targetRel = id ? relationships.find((rel) => rel.id === id) ?? null : null;
+    setRelationshipModal({ open: true, data: targetRel });
+  };
+
+  const isCanvasEmpty = entities.length === 0 && relationships.length === 0;
 
   return (
     <div className="mx-auto flex max-w-[1220px] flex-col gap-5 p-6">
@@ -72,23 +107,23 @@ export function ErdBuilder() {
           <div>
             <h1>ERD Maker</h1>
             <p className="text-muted-foreground">
-              Drag entities to arrange · click a relationship line to edit
+              Drag entities to arrange or click a relationship line to edit
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setEntityDialog({ open: true, entity: null })}>
+          <Button onClick={() => handleOpenEntityEditor()}>
             <Plus className="size-4" /> Add entity
           </Button>
           <Button
             variant="secondary"
-            onClick={() => setRelDialog({ open: true, rel: null })}
+            onClick={() => handleOpenRelationshipEditor()}
             disabled={entities.length < 2}
           >
             <Share2 className="size-4" /> Add relationship
           </Button>
-          <Button variant="outline" onClick={reset}>
+          <Button variant="outline" onClick={handleReset} disabled={isCanvasEmpty}>
             <RotateCcw className="size-4" /> Reset
           </Button>
         </div>
@@ -100,31 +135,29 @@ export function ErdBuilder() {
         entities={entities}
         relationships={relationships}
         interactive
-        onMove={moveEntity}
-        onEditEntity={(id) =>
-          setEntityDialog({ open: true, entity: entities.find((e) => e.id === id) ?? null })
-        }
-        onDeleteEntity={deleteEntity}
-        onEditRelationship={(id) =>
-          setRelDialog({ open: true, rel: relationships.find((r) => r.id === id) ?? null })
-        }
+        onMove={handleMoveEntity}
+        onEditEntity={handleOpenEntityEditor}
+        onDeleteEntity={handleDeleteEntity}
+        onEditRelationship={handleOpenRelationshipEditor}
       />
 
       <EntityEditor
-        open={entityDialog.open}
-        entity={entityDialog.entity}
-        onSave={saveEntity}
-        onClose={() => setEntityDialog({ open: false, entity: null })}
+        open={entityModal.open}
+        entity={entityModal.data}
+        onSave={handleSaveEntity}
+        onClose={() => setEntityModal({ open: false, data: null })}
       />
 
       <RelationshipEditor
-        open={relDialog.open}
-        relationship={relDialog.rel}
+        open={relationshipModal.open}
+        relationship={relationshipModal.data}
         entities={entities}
-        onSave={saveRelationship}
-        onDelete={deleteRelationship}
-        onClose={() => setRelDialog({ open: false, rel: null })}
+        onSave={handleSaveRelationship}
+        onDelete={handleDeleteRelationship}
+        onClose={() => setRelationshipModal({ open: false, data: null })}
       />
     </div>
   );
 }
+
+
