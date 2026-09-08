@@ -77,3 +77,15 @@ src/
 └── main.tsx                          # Application entry point
 ```
 
+---
+
+## Acknowledgements
+
+- UI primitives based on [shadcn/ui](https://ui.shadcn.com/) (licensed under MIT).
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
