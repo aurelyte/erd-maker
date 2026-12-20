@@ -5,7 +5,6 @@ export interface Attribute {
   kind: AttributeKind;
   references?: string;
   partialKey?: boolean;
-  note?: string;
 }
 
 export interface Entity {
@@ -32,127 +31,6 @@ export interface Relationship {
 
 export const CANVAS_WIDTH = 1160;
 export const CANVAS_HEIGHT = 980;
-
-export const sampleEntities: Entity[] = [
-  {
-    id: "users",
-    name: "USERS",
-    x: 400,
-    y: 24,
-    width: 300,
-    attributes: [
-      { name: "id", kind: "pk" },
-      { name: "username", kind: "unique" },
-      { name: "password_hash", kind: "normal" },
-      { name: "full_name", kind: "normal" },
-      { name: "role", kind: "normal" },
-      { name: "is_active", kind: "normal" },
-      { name: "created_at", kind: "normal" },
-      { name: "updated_at", kind: "normal" },
-    ],
-  },
-  {
-    id: "transactions",
-    name: "TRANSACTIONS",
-    x: 40,
-    y: 440,
-    width: 320,
-    attributes: [
-      { name: "id", kind: "pk" },
-      { name: "cashier_id", kind: "fk", references: "USERS.id" },
-      { name: "transaction_number", kind: "unique" },
-      { name: "customer_name", kind: "normal" },
-      { name: "subtotal", kind: "normal" },
-      { name: "discount_percent", kind: "normal" },
-      { name: "discount_amount", kind: "normal" },
-      { name: "tax_percent", kind: "normal" },
-      { name: "tax_amount", kind: "normal" },
-      { name: "total_amount", kind: "normal" },
-      { name: "payment_amount", kind: "normal" },
-      { name: "change_amount", kind: "normal" },
-      { name: "status", kind: "normal" },
-      { name: "notes", kind: "normal" },
-      { name: "items", kind: "normal", note: "JSONB" },
-      { name: "created_at", kind: "normal" },
-    ],
-  },
-  {
-    id: "returns",
-    name: "RETURNS",
-    weak: true,
-    x: 800,
-    y: 440,
-    width: 320,
-    attributes: [
-      { name: "transaction_id", kind: "fk", references: "TRANSACTIONS.id", partialKey: true },
-      { name: "return_number", kind: "pk", partialKey: true },
-      { name: "processed_by", kind: "fk", references: "USERS.id" },
-      { name: "return_reason", kind: "normal" },
-      { name: "return_type", kind: "normal" },
-      { name: "total_refund_amount", kind: "normal" },
-      { name: "status", kind: "normal" },
-      { name: "notes", kind: "normal" },
-      { name: "items", kind: "normal", note: "JSONB" },
-      { name: "created_at", kind: "normal" },
-    ],
-  },
-  {
-    id: "products",
-    name: "PRODUCTS",
-    x: 800,
-    y: 24,
-    width: 300,
-    attributes: [
-      { name: "id", kind: "pk" },
-      { name: "name", kind: "normal" },
-      { name: "brand", kind: "normal" },
-      { name: "model_type", kind: "normal" },
-      { name: "price", kind: "normal" },
-      { name: "discount_percent", kind: "normal" },
-      { name: "stock", kind: "normal" },
-      { name: "warranty_months", kind: "normal" },
-      { name: "category_id", kind: "normal" },
-      { name: "is_active", kind: "normal" },
-      { name: "created_at", kind: "normal" },
-      { name: "updated_at", kind: "normal" },
-    ],
-  },
-];
-
-export const sampleRelationships: Relationship[] = [
-  {
-    id: "processes",
-    label: "Processes",
-    from: "users",
-    to: "transactions",
-    fromCardinality: "one",
-    toCardinality: "zero-or-many",
-  },
-  {
-    id: "processes-return",
-    label: "Processes Return",
-    from: "users",
-    to: "returns",
-    fromCardinality: "one",
-    toCardinality: "zero-or-many",
-  },
-  {
-    id: "has-returns",
-    label: "has",
-    from: "transactions",
-    to: "returns",
-    fromCardinality: "one",
-    toCardinality: "zero-or-many",
-    identifying: true,
-  },
-];
-
-export const initialEntities: Entity[] = [];
-export const initialRelationships: Relationship[] = [];
-
-export const entities = initialEntities;
-export const relationships = initialRelationships;
-
 
 export const HEADER_HEIGHT = 40;
 export const ROW_HEIGHT = 28;

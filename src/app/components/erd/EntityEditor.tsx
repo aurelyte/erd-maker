@@ -81,7 +81,6 @@ export function EntityEditor({ open, entity, onSave, onClose }: EntityEditorProp
         ...rest,
         name: rest.name.trim(),
         references: rest.kind === "fk" ? rest.references?.trim() || undefined : undefined,
-        note: rest.note?.trim() || undefined,
       }));
 
     onSave({

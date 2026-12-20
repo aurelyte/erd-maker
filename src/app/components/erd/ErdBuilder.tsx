@@ -7,8 +7,6 @@ import { RelationshipEditor } from "./RelationshipEditor";
 import {
   type Entity,
   type Relationship,
-  initialEntities,
-  initialRelationships,
 } from "./entity-data";
 
 interface ModalState<T> {
@@ -17,12 +15,8 @@ interface ModalState<T> {
 }
 
 export function ErdBuilder() {
-  const [entities, setEntities] = useState<Entity[]>(() =>
-    structuredClone(initialEntities),
-  );
-  const [relationships, setRelationships] = useState<Relationship[]>(() =>
-    structuredClone(initialRelationships),
-  );
+  const [entities, setEntities] = useState<Entity[]>([]);
+  const [relationships, setRelationships] = useState<Relationship[]>([]);
 
   const [entityModal, setEntityModal] = useState<ModalState<Entity>>({
     open: false,

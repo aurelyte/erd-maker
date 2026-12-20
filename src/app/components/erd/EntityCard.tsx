@@ -146,11 +146,6 @@ export function EntityCard({
                   </span>
 
                   <span className="flex shrink-0 items-center gap-1">
-                    {attr.note && (
-                      <Badge variant="secondary" className="text-[10px]">
-                        {attr.note}
-                      </Badge>
-                    )}
                     {attr.kind === "unique" && (
                       <Badge variant="outline" className="text-[10px]">
                         U
