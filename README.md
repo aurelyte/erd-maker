@@ -1,5 +1,7 @@
 # ERD Maker
 
+[Open ERD Maker](https://erd-maker.pages.dev/)
+
 Design entity relationship diagrams in your browser using Crow's Foot notation. Start with a blank canvas or select **Load example** to explore how customers, orders, and order items fit together.
 
 ![ERD Maker showing three connected entities, the Export PNG button, and the notation legend](docs/erd-maker.png)
