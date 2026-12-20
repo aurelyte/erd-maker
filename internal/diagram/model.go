@@ -37,6 +37,7 @@ type Relationship struct {
 
 type Command struct {
 	Action       string       `json:"action"`
+	Language     string       `json:"language"`
 	Columns      int          `json:"columns"`
 	Entity       Entity       `json:"entity"`
 	Relationship Relationship `json:"relationship"`
@@ -117,7 +118,7 @@ func (e *Editor) Apply(c Command) (View, error) {
 func (e *Editor) update(d *diagram, c Command) error {
 	switch c.Action {
 	case "example":
-		*d = example(c.Columns)
+		*d = example(c.Columns, c.Language)
 	case "reset":
 		*d = diagram{}
 	case "entity":

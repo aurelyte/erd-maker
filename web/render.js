@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 function text(tag, value, className = "") {
   const node = document.createElement(tag);
   node.className = className;
@@ -21,10 +23,10 @@ export function renderCards(state) {
     const handle = card.querySelector(".handle");
     handle.style.height = state.headerHeight + "px";
     handle.querySelector("strong").textContent = entity.name;
-    handle.title = entity.name + " · Drag to move";
+    handle.title = entity.name + " · " + t("Drag to move");
     for (const action of ["Edit", "Delete"]) {
       const button = card.querySelector("." + action.toLowerCase());
-      button.ariaLabel = button.title = action + " " + entity.name;
+      button.ariaLabel = button.title = t(action) + " " + entity.name;
     }
 
     const rows = card.querySelector(".rows");
@@ -41,7 +43,7 @@ export function renderCards(state) {
     }
     if (!rows.children.length) {
       const placeholder = text("div", "", "row");
-      placeholder.append(text("span", "No attributes"));
+      placeholder.append(text("span", t("No attributes")));
       rows.append(placeholder);
     }
     for (const row of rows.children) row.style.height = state.rowHeight + "px";
@@ -88,7 +90,7 @@ export function renderLinks(links) {
     const { start, end, angle, identifying, label } = link;
     const group = svg("g", {
       class: identifying ? "edge identifying" : "edge", "data-id": link.id,
-      role: "button", tabindex: 0, "aria-label": "Edit relationship " + label,
+      role: "button", tabindex: 0, "aria-label": t("Edit relationship") + " " + label,
     });
     const d = `M${start.x} ${start.y}L${end.x} ${end.y}`;
     group.append(svg("path", { d, stroke: "transparent", "stroke-width": 18 }));

@@ -11,7 +11,7 @@ func TestConnectorGeometry(t *testing.T) {
 		{3, Point{280, 90}, Point{440, 90}, 0},
 		{1, Point{140, 180}, Point{140, 270}, 90},
 	} {
-		got := example(test.columns).connectors()[0]
+		got := example(test.columns, "en").connectors()[0]
 		if got.Start != test.start || got.End != test.end || got.Angle != test.angle {
 			t.Errorf("columns %d: %+v", test.columns, got)
 		}

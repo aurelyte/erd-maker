@@ -34,17 +34,21 @@
   <header>
     <div class="brand"><img src="./icon.svg" width="36" height="36" alt=""><h1>ERD Maker</h1></div>
     <div class="history">
-      <button class="icon" id="undo-action" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg><use href="#undo"/></svg></button>
-      <button class="icon" id="redo-action" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg><use href="#undo"/></svg></button>
+      <button class="icon" id="undo-action" aria-keyshortcuts="Control+z Meta+z" aria-label="Undo" disabled><svg><use href="#undo"/></svg></button>
+      <button class="icon" id="redo-action" aria-keyshortcuts="Control+Shift+z Meta+Shift+z" aria-label="Redo" disabled><svg><use href="#undo"/></svg></button>
+    </div>
+    <div id="language" role="group" aria-label="Language">
+      <button lang="en" aria-label="English" title="English" aria-pressed="true">EN</button>
+      <button lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="false">ID</button>
     </div>
     <div class="actions">
-      <button class="plain" id="clear" disabled><svg><use href="#reset"/></svg>Reset</button>
-      <button id="connect" title="Add at least two entities to connect them" disabled><svg><use href="#link"/></svg>Add relationship</button>
-      <button class="primary add" disabled><svg><use href="#plus"/></svg>Add entity</button>
+      <button class="plain" id="clear" disabled><svg><use href="#reset"/></svg><span data-i18n>Reset</span></button>
+      <button id="connect" title="Add at least two entities to connect them" disabled><svg><use href="#link"/></svg><span data-i18n>Add relationship</span></button>
+      <button class="primary add" disabled><svg><use href="#plus"/></svg><span data-i18n>Add entity</span></button>
     </div>
     <button id="export" title="Download the full diagram as a PNG" aria-label="Export PNG" disabled>
       <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-      <span>Export PNG</span>
+      <span data-i18n>Export PNG</span>
     </button>
   </header>
 
@@ -55,11 +59,11 @@
     </div>
     <section id="welcome">
       <img src="./diagram.svg" width="300" height="150" alt="">
-      <h2>Start your diagram</h2>
+      <h2 data-i18n>Start your diagram</h2>
       <p id="intro" role="status">Loading the diagram editor…</p>
       <div>
-        <button class="primary add" disabled><svg><use href="#plus"/></svg>Add entity</button>
-        <button id="load" disabled><svg><use href="#example"/></svg>Load example</button>
+        <button class="primary add" disabled><svg><use href="#plus"/></svg><span data-i18n>Add entity</span></button>
+        <button id="load" disabled><svg><use href="#example"/></svg><span data-i18n>Load example</span></button>
       </div>
     </section>
     <div class="zoom">
@@ -77,23 +81,23 @@
       <span><svg><use href="#table"/></svg><span id="entity-count">0 entities</span></span>
       <span><svg><use href="#link"/></svg><span id="relation-count">0 relationships</span></span>
     </div>
-    <button id="legend-toggle" class="plain" aria-expanded="false" aria-controls="legend">Legend</button>
+    <button id="legend-toggle" class="plain" aria-expanded="false" aria-controls="legend" data-i18n>Legend</button>
     <div id="legend">
-      <span><b class="pk">PK</b>Primary key</span>
-      <span><b class="fk">FK</b>Foreign key</span>
-      <span><b class="unique">U</b>Unique</span>
-      <span><i></i>Weak entity</span>
-      <span><svg viewBox="0 0 28 16" class="double"><path d="M1 6h26M1 10h26"/></svg>Identifying</span>
-      <span><svg viewBox="0 0 32 16"><path d="M1 8h30M6 2v12M31 2l-9 6 9 6"/></svg>One to many</span>
+      <span><b class="pk">PK</b><span data-i18n>Primary key</span></span>
+      <span><b class="fk">FK</b><span data-i18n>Foreign key</span></span>
+      <span><b class="unique">U</b><span data-i18n>Unique</span></span>
+      <span><i></i><span data-i18n>Weak entity</span></span>
+      <span><svg viewBox="0 0 28 16" class="double"><path d="M1 6h26M1 10h26"/></svg><span data-i18n>Identifying</span></span>
+      <span><svg viewBox="0 0 32 16"><path d="M1 8h30M6 2v12M31 2l-9 6 9 6"/></svg><span data-i18n>One to many</span></span>
     </div>
-    <span class="credit">by <strong>aurelyte</strong></span>
+    <span class="credit"><span data-i18n>by</span> <strong>aurelyte</strong></span>
   </footer>
 
   <template id="card">
     <article>
       <div class="handle">
         <svg><use href="#table"/></svg>
-        <strong></strong><small>Weak</small>
+        <strong></strong><small data-i18n>Weak</small>
         <button class="icon edit"><svg><use href="#edit"/></svg></button>
         <button class="icon delete"><svg><use href="#trash"/></svg></button>
       </div>
@@ -105,12 +109,12 @@
       <input class="field" placeholder="attribute_name" aria-label="Attribute name">
       <input class="type" placeholder="Data type" aria-label="Data type">
       <select class="kind" aria-label="Constraint">
-        <option value="normal">Attribute</option>
-        <option value="pk">Primary key</option>
-        <option value="fk">Foreign key</option>
-        <option value="unique">Unique</option>
+        <option data-i18n value="normal">Attribute</option>
+        <option data-i18n value="pk">Primary key</option>
+        <option data-i18n value="fk">Foreign key</option>
+        <option data-i18n value="unique">Unique</option>
       </select>
-      <label class="check"><input type="checkbox" class="partial">Part of PK</label>
+      <label class="check"><input type="checkbox" class="partial"><span data-i18n>Part of PK</span></label>
       <button type="button" class="icon delete" aria-label="Remove attribute"><svg><use href="#trash"/></svg></button>
       <input class="target" placeholder="Reference, e.g. CUSTOMERS.id" aria-label="Reference" hidden>
     </div>
@@ -123,18 +127,19 @@
       </div>
       <div class="fields">
         <div class="name-row">
-          <label>Entity name<input id="entity-name" autofocus placeholder="e.g. CUSTOMERS"></label>
-          <label class="check"><input id="weak" type="checkbox">Weak entity</label>
+          <label><span data-i18n>Entity name</span><input id="entity-name" autofocus placeholder="e.g. CUSTOMERS"></label>
+          <label class="check"><input id="weak" type="checkbox"><span data-i18n>Weak entity</span></label>
         </div>
         <div class="heading">
-          <h3>Attributes</h3>
-          <button type="button" id="add-field"><svg><use href="#plus"/></svg>Add attribute</button>
+          <h3 data-i18n>Attributes</h3>
+          <button type="button" id="add-field"><svg><use href="#plus"/></svg><span data-i18n>Add attribute</span></button>
         </div>
         <div id="attributes"></div>
+        <p id="no-attributes" data-i18n>No attributes yet.</p>
       </div>
       <div class="buttons">
-        <button type="button" class="cancel">Cancel</button>
-        <button class="primary">Save entity</button>
+        <button type="button" class="cancel" data-i18n>Cancel</button>
+        <button class="primary" data-i18n>Save entity</button>
       </div>
     </form>
   </dialog>
@@ -145,20 +150,20 @@
         <button class="icon cancel" type="button" aria-label="Close"><svg><use href="#close"/></svg></button>
       </div>
       <div class="fields">
-        <label>Label<input id="rel-label" placeholder="e.g. places" autofocus></label>
+        <label><span data-i18n>Label</span><input id="rel-label" placeholder="e.g. places" autofocus></label>
         <div class="pair">
-          <label>From (parent)<select id="from"></select></label>
-          <label>To (child)<select id="to"></select></label>
-          <label>From cardinality<select id="from-card"></select></label>
-          <label>To cardinality<select id="to-card"></select></label>
+          <label><span data-i18n>From (parent)</span><select id="from"></select></label>
+          <label><span data-i18n>To (child)</span><select id="to"></select></label>
+          <label><span data-i18n>From cardinality</span><select id="from-card"></select></label>
+          <label><span data-i18n>To cardinality</span><select id="to-card"></select></label>
         </div>
-        <label class="check"><input type="checkbox" id="identifying">Identifying relationship (double line)</label>
-        <p id="warning" role="alert" hidden>Choose two different entities.</p>
+        <label class="check"><input type="checkbox" id="identifying"><span data-i18n>Identifying relationship (double line)</span></label>
+        <p id="warning" role="alert" hidden data-i18n>Choose two different entities.</p>
       </div>
       <div class="buttons">
-        <button class="delete plain" id="delete-link" type="button">Delete</button>
-        <button type="button" class="cancel">Cancel</button>
-        <button class="primary" id="save-link">Save</button>
+        <button class="delete plain" id="delete-link" type="button" data-i18n>Delete</button>
+        <button type="button" class="cancel" data-i18n>Cancel</button>
+        <button class="primary" id="save-link" data-i18n>Save</button>
       </div>
     </form>
   </dialog>

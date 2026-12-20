@@ -37,11 +37,23 @@ header, .brand, .history, .actions, .zoom, footer, footer span, .stats, #legend,
   display: flex; align-items: center;
 }
 header { padding: 15px 26px; border-bottom: 1px solid var(--line); gap: 22px; }
-.brand { gap: 11px; }
+.brand { gap: 11px; white-space: nowrap; }
 h1 { font-size: 19px; letter-spacing: -.75px; }
 .history { gap: 3px; position: relative; padding-left: 18px; }
 .history::before, #fit::before { content: ""; position: absolute; left: 0; width: 1px; height: 22px; background: var(--line); }
 #redo-action svg { transform: scaleX(-1); }
+#language {
+  display: flex; padding: 3px; gap: 2px; background: #f4f5fa;
+  border: 1px solid var(--line); border-radius: 10px;
+}
+#language button {
+  width: 34px; height: 28px; padding: 0; border: none; border-radius: 7px;
+  font-size: 12px; color: var(--muted); background: transparent; box-shadow: none;
+}
+#language button:hover { color: var(--accent); }
+#language button[aria-pressed=true] {
+  background: white; color: var(--accent); box-shadow: 0 1px 3px #20243b24;
+}
 .actions { margin-left: auto; gap: 10px; }
 #clear { margin-right: 6px; }
 #export { margin-left: -12px; }
@@ -147,7 +159,8 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
 .name-row .check { height: 38px; }
 .name-row label:first-child { flex: 1; }
 #add-field { height: 33px; padding: 0 10px; color: var(--accent); }
-#attributes:empty::before { content: "No attributes yet."; color: var(--muted); }
+#no-attributes { color: var(--muted); }
+#attributes:not(:empty) + #no-attributes { display: none; }
 .attribute {
   display: grid; gap: 8px; align-items: center; margin-top: 10px;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 130px auto 34px;
@@ -159,7 +172,7 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
 #warning { margin-top: 14px; }
 #delete-link { margin-right: auto; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1150px) {
   #legend-toggle { display: flex; }
   #legend {
     display: none; position: absolute; bottom: 100%; right: 12px; background: white;
@@ -167,7 +180,12 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
   }
   #legend-toggle[aria-expanded=true] + #legend { display: grid; gap: 14px; }
 }
-@media (max-width: 880px) {
+@media (min-width: 991px) and (max-width: 1100px) {
+  header { padding-inline: 16px; gap: 14px; }
+  .actions button, #export { padding-inline: 11px; }
+  #export { margin-left: -4px; }
+}
+@media (max-width: 990px) {
   header { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
   .brand img { width: 32px; height: 32px; }
   .history { margin-left: auto; padding: 0; }
@@ -176,6 +194,8 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
   .actions { order: 1; width: 100%; gap: 6px; }
   .actions button { flex: 1; padding: 0 6px; font-size: 12px; gap: 5px; }
   #clear { margin: 0; flex: none; }
+}
+@media (max-width: 730px) {
   footer { padding: 0 12px; }
   .stats { gap: 12px; }
   .zoom { bottom: 12px; left: 12px; }
@@ -183,26 +203,51 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
   #welcome button { padding: 0 11px; font-size: 13px; }
   .fields, form > .heading, .buttons { padding: 14px; }
   .attribute {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
     border-top: 1px solid var(--line); padding-top: 12px;
   }
   .attribute .delete { grid-column: 3; grid-row: 1; }
   .target { grid-column: 1 / -1; }
   .buttons button { padding: 0 10px; }
 }
+@media (max-width: 480px) {
+  #export span { display: none; }
+  .check { white-space: normal; }
+  .attribute .check { font-size: 12px; }
+  input[type=checkbox] { flex: none; }
+  .pair { grid-template-columns: 1fr; }
+}
 @media (max-width: 400px) {
-  #export span, .stats svg { display: none; }
+  header { padding: 9px 10px; gap: 8px 5px; }
+  .brand { gap: 6px; }
+  .brand img { width: 28px; height: 28px; }
+  h1 { font-size: 16px; }
+  .history { gap: 0; }
+  .history button.icon, #language button { width: 29px; }
+  #export { padding: 0 7px; }
+  .actions button { font-size: 12px; }
+  #clear svg, .actions #connect svg, .stats svg { display: none; }
   footer { font-size: 11px; }
   .stats { gap: 8px; }
   #legend-toggle { padding: 0 4px; font-size: 12px; }
 }
 @media (max-width: 375px) {
-  #clear svg, .actions #connect svg { display: none; }
-  .name-row { gap: 8px; }
-  .pair { grid-template-columns: 1fr; }
+  .name-row { gap: 8px; flex-direction: column; align-items: stretch; }
+  .name-row .check { height: auto; }
+  .actions .add svg { display: none; }
+  .actions button { padding: 0 4px; }
+  #welcome div { gap: 6px; }
+  #welcome button { padding: 0 8px; font-size: 12px; gap: 5px; }
+  .attribute select.kind { padding: 0 4px; }
+  .attribute .check { grid-column: 2 / -1; }
 }
 @media (max-height: 590px) {
   #welcome img { display: none; }
   #welcome { padding-bottom: 50px; }
   #welcome p { margin: 5px 0 12px; }
+}
+@media (max-height: 370px) {
+  #welcome h2 { font-size: 20px; margin-bottom: 8px; }
+  #welcome:has(#load:enabled) p { display: none; }
+  .zoom { bottom: 6px; }
 }

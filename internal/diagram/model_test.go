@@ -162,3 +162,26 @@ func TestHistoryLimit(t *testing.T) {
 		t.Fatalf("unexpected oldest snapshot: %+v", v)
 	}
 }
+
+func TestExampleLanguage(t *testing.T) {
+	var editor Editor
+	for _, tc := range []struct {
+		lang, customer, order, label string
+	}{
+		{"", "Customers", "Orders", "places"},
+		{"id", "Pelanggan", "Pesanan", "membuat"},
+		{"en", "Customers", "Orders", "places"},
+	} {
+		view := apply(t, &editor, Command{Action: "example", Columns: 3, Language: tc.lang})
+		customer, order, item := view.Entities[0], view.Entities[1], view.Entities[2]
+		if customer.Name != tc.customer || order.Name != tc.order || view.Relationships[0].Label != tc.label {
+			t.Errorf("wrong example for %q: %+v", tc.lang, view)
+		}
+		if order.Attributes[1].References != customer.Name+".id" || item.Attributes[0].References != order.Name+".id" {
+			t.Errorf("inconsistent example references for %q", tc.lang)
+		}
+	}
+	if got := apply(t, &editor, Command{Action: "undo"}).Entities[0].Name; got != "Pelanggan" {
+		t.Errorf("undo restored %q instead of the Indonesian example", got)
+	}
+}

@@ -1,3 +1,4 @@
+import { initLanguage, t } from "./i18n.js";
 import { editEntity, editRelationship } from "./editors.js";
 import { exportPNG } from "./export.js";
 import { diagramBounds, position, renderCards, renderLinks } from "./render.js";
@@ -6,6 +7,17 @@ const $ = selector => document.querySelector(selector);
 const canvas = $("main");
 const cards = $("#cards");
 const scene = $("#scene");
+
+let state;
+let exporting = false;
+let intro = "Loading the diagram editor…";
+
+initLanguage(() => {
+  $("#intro").textContent = t(intro);
+  $("#undo-action").title = t("Undo") + " (Ctrl+Z)";
+  $("#redo-action").title = t("Redo") + " (Ctrl+Shift+Z)";
+  if (state) render();
+});
 
 async function loadEditor() {
   const go = new Go();
@@ -19,12 +31,14 @@ async function loadEditor() {
 
 function showError(error) {
   console.error(error);
-  $("#intro").textContent = "Could not start the editor. Reload the page to try again.";
+  intro = "Could not start the editor. Reload the page to try again.";
+  $("#intro").textContent = t(intro);
 }
 
 try {
   await loadEditor();
-  $("#intro").textContent = "Add your first entity or explore an example schema.";
+  intro = "Add your first entity or explore an example schema.";
+  $("#intro").textContent = t(intro);
 } catch (error) {
   showError(error);
   throw error;
@@ -36,8 +50,6 @@ function change(action, data) {
   return JSON.parse(result);
 }
 
-let state;
-let exporting = false;
 let zoom = 1, left = 0, top = 0;
 
 function transform() {
@@ -76,10 +88,15 @@ function scale(value) {
 function commit(action, data) {
   const oldCount = state?.entities.length;
   const columns = canvas.clientWidth < 660 ? 1 : 3;
-  if (action === "example") data = { columns };
+  if (action === "example") data = { columns, language: document.documentElement.lang };
   if (action === "entity") data = { columns, entity: data };
   if (action === "relationship") data = { relationship: data };
   state = change(action, data);
+  render();
+  if (!state.entities.length || state.entities.length > oldCount || action === "entity") fit();
+}
+
+function render() {
   renderCards(state);
   renderLinks(state.relationships);
   const count = state.entities.length;
@@ -88,12 +105,11 @@ function commit(action, data) {
   $("#clear").disabled = !count;
   $("#export").disabled = exporting || !count;
   $("#connect").disabled = count < 2;
-  $("#connect").title = count < 2 ? "Add at least two entities to connect them" : "Connect two entities";
+  $("#connect").title = t(count < 2 ? "Add at least two entities to connect them" : "Connect two entities");
   $("#undo-action").disabled = !state.canUndo;
   $("#redo-action").disabled = !state.canRedo;
-  $("#entity-count").textContent = count + (count === 1 ? " entity" : " entities");
-  $("#relation-count").textContent = links + (links === 1 ? " relationship" : " relationships");
-  if (!count || count > oldCount || action === "entity") fit();
+  $("#entity-count").textContent = count + " " + t(count === 1 ? "entity" : "entities");
+  $("#relation-count").textContent = links + " " + t(links === 1 ? "relationship" : "relationships");
 }
 
 for (const button of document.querySelectorAll(".add")) {
@@ -110,7 +126,7 @@ $("#export").onclick = async () => {
     await exportPNG();
   } catch (error) {
     console.error(error);
-    alert("Could not export the PNG. Try moving the entities closer together and export again.");
+    alert(t("Could not export the PNG. Try moving the entities closer together and export again."));
   } finally {
     exporting = false;
     $("#export").disabled = !state.entities.length;

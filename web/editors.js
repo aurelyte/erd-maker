@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 const $ = selector => document.querySelector(selector);
 const entity = $("#entity");
 const relationship = $("#relationship");
@@ -27,7 +29,7 @@ function addField(attribute = {}) {
 $("#add-field").onclick = () => addField().focus();
 
 export function editEntity(commit, current) {
-  $("#entity-title").textContent = current ? "Edit entity" : "New entity";
+  $("#entity-title").textContent = t(current ? "Edit entity" : "New entity");
   $("#entity-name").value = current?.name ?? "";
   $("#weak").checked = !!current?.weak;
   attributes.replaceChildren();
@@ -36,7 +38,7 @@ export function editEntity(commit, current) {
     event.preventDefault();
     commit("entity", {
       id: current?.id,
-      name: $("#entity-name").value,
+      name: $("#entity-name").value.trim() || t("UNTITLED"),
       weak: $("#weak").checked,
       attributes: Array.from(attributes.children, row => ({
         name: row.querySelector(".field").value,
@@ -52,11 +54,6 @@ export function editEntity(commit, current) {
 }
 
 const from = $("#from"), to = $("#to");
-for (const select of [$("#from-card"), $("#to-card")]) {
-  select.add(new Option("Exactly one", "one"));
-  select.add(new Option("Zero or many", "zero-or-many"));
-}
-
 function validate() {
   const invalid = from.value === to.value;
   $("#warning").hidden = !invalid;
@@ -65,10 +62,13 @@ function validate() {
 from.onchange = to.onchange = validate;
 
 export function editRelationship(commit, entities, current) {
-  $("#rel-title").textContent = current ? "Edit relationship" : "New relationship";
+  $("#rel-title").textContent = t(current ? "Edit relationship" : "New relationship");
   $("#rel-label").value = current?.label ?? "";
   for (const select of [from, to]) {
     select.replaceChildren(...entities.map(e => new Option(e.name, e.id)));
+  }
+  for (const select of [$("#from-card"), $("#to-card")]) {
+    select.replaceChildren(new Option(t("Exactly one"), "one"), new Option(t("Zero or many"), "zero-or-many"));
   }
   from.value = current?.from ?? entities[0].id;
   to.value = current?.to ?? entities[1].id;
@@ -86,7 +86,7 @@ export function editRelationship(commit, entities, current) {
     if (from.value === to.value) return;
     commit("relationship", {
       id: current?.id,
-      label: $("#rel-label").value,
+      label: $("#rel-label").value.trim() || t("relates to"),
       from: from.value,
       to: to.value,
       fromCardinality: $("#from-card").value,
