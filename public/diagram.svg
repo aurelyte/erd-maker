@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" fill="none">
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#363676" flood-opacity=".12"/>
+    </filter>
+    <g id="table">
+      <rect width="98" height="83" rx="9" fill="#fff" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M1 24V9Q1 1 9 1H89Q97 1 97 9V24Z" fill="currentColor" opacity=".17"/>
+      <path d="M0 24H98" stroke="currentColor" stroke-opacity=".45"/>
+      <rect x="10" y="8" width="9" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M10 11H19M13 11V16" stroke="currentColor"/>
+      <path d="M27 12H66" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <g stroke="#d7dce8" stroke-linecap="round" stroke-width="4">
+        <path d="M27 38H50M27 53H74M27 68H62"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="14" cy="38" r="3"/>
+        <circle cx="14" cy="53" r="3" opacity=".55"/>
+        <circle cx="14" cy="68" r="3" opacity=".55"/>
+      </g>
+    </g>
+    <path id="spark" d="M0 -8Q1 -1 8 0Q1 1 0 8Q-1 1 -8 0Q-1 -1 0 -8Z"/>
+  </defs>
+  <g stroke="#7166e8" stroke-width="2" stroke-linecap="round">
+    <path d="M116 54H141Q150 54 150 63V84Q150 93 159 93H185"/>
+    <path d="M127 47V61M185 85L174 93L185 101"/>
+    <circle cx="166" cy="93" r="4" fill="#fff"/>
+  </g>
+  <g filter="url(#shadow)">
+    <use href="#table" x="18" y="14" color="#786af1"/>
+    <use href="#table" x="184" y="53" color="#1aab98"/>
+  </g>
+  <circle cx="116" cy="54" r="4" fill="#6356e8" stroke="#fff" stroke-width="1.5"/>
+  <use href="#spark" fill="#8676f2" transform="translate(208 22) scale(1.2)"/>
+  <use href="#spark" fill="#40bfae" transform="translate(225 33) scale(.63)"/>
+  <use href="#spark" fill="#8a7aff" transform="translate(75 123) scale(.8)"/>
+  <circle cx="160" cy="20" r="2.5" fill="#cbc4ff"/>
+  <circle cx="105" cy="134" r="2" fill="#8fdbd2"/>
+  <path d="M120 104L144 115L134 119L130 129Z" fill="#6054df" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

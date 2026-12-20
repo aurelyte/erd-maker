@@ -2,6 +2,7 @@ export type AttributeKind = "pk" | "fk" | "unique" | "normal";
 
 export interface Attribute {
   name: string;
+  type?: string;
   kind: AttributeKind;
   references?: string;
   partialKey?: boolean;
@@ -29,14 +30,12 @@ export interface Relationship {
   identifying?: boolean;
 }
 
-export const CANVAS_WIDTH = 1160;
-export const CANVAS_HEIGHT = 980;
 
-export const HEADER_HEIGHT = 40;
-export const ROW_HEIGHT = 28;
+export const HEADER_HEIGHT = 44;
+export const ROW_HEIGHT = 34;
 
 export function entityHeight(entity: Entity): number {
-  return HEADER_HEIGHT + entity.attributes.length * ROW_HEIGHT;
+  return HEADER_HEIGHT + Math.max(entity.attributes.length, 1) * ROW_HEIGHT;
 }
 
 export interface Point {

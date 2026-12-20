@@ -1,91 +1,26 @@
 # ERD Maker
 
-An interactive Entity Relationship Diagram (ERD) builder that renders database schemas using Crow's Foot notation. It provides a blank canvas to construct, configure, and inspect relational schemas directly in the browser.
+Build entity relationship diagrams in your browser using Crow's Foot notation. Start with a blank canvas or choose **Load example** to explore a small order schema. Your diagram lives in the current tab and is cleared when you reload.
 
-Built with React, TypeScript, Vite, and Tailwind CSS.
+## Development
 
----
+Use Node.js and npm to run the TypeScript model and native browser UI with Vite.
 
-## Features
-
-- **Entity Management**: Define entities, mark weak entities, and configure attributes with data types and constraints.
-- **Attributes & Keys**:
-  - Primary Key (`PK` badge, underlined)
-  - Foreign Key (`FK` badge, target reference)
-  - Unique Constraint (`U` badge)
-  - Composite Key support (`part of PK` flag)
-- **Relationships**:
-  - Crow's Foot notation markers (Exactly one `|`, Zero or many `0..<`)
-  - Identifying relationships (rendered with double line)
-  - Inline relationship labels
-- **Interactive Canvas**: Drag and drop entities with dynamic connector recalculation.
-- **Canvas Reset**: Clear all entities and relationships to return to a blank canvas.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- npm or pnpm
-
-### Installation & Development
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-### Production Build
+Run `npm run build` to create the static site in `dist/`.
 
-```bash
-npm run build
-```
+## Using the editor
 
----
-
-## Usage
-
-1. **Add Entity**: Click **Add entity** to create an entity. Enter the entity name, toggle whether it is a weak entity, and add attributes with their respective key constraints.
-2. **Add Relationship**: Click **Add relationship** (requires at least two entities). Select the parent and child entities, specify cardinalities for each end, add a label, and mark if the relationship is identifying.
-3. **Move Entities**: Drag any entity card by its header to position it on the canvas. Connected relationship lines update automatically.
-4. **Edit / Remove**:
-   - Click the pencil or trash icon on an entity card header to edit attributes or delete the entity.
-   - Click directly on a relationship connector line to edit or delete the relationship.
-5. **Reset Canvas**: Click **Reset** to clear all entities and relationships.
-
----
-
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── App.tsx                       # Main application shell
-│   └── components/
-│       ├── erd/
-│       │   ├── ErdBuilder.tsx        # Canvas state, toolbar, and dialog managers
-│       │   ├── ErdDiagram.tsx        # Canvas rendering, SVG layer, and notation legend
-│       │   ├── EntityCard.tsx        # Draggable entity card component
-│       │   ├── CrowsFootConnector.tsx# SVG Crow's Foot connector lines and markers
-│       │   ├── EntityEditor.tsx      # Entity creation and editing modal
-│       │   ├── RelationshipEditor.tsx# Relationship configuration modal
-│       │   └── entity-data.ts        # Type definitions and geometry calculation helpers
-│       └── ui/                       # Base UI component primitives
-├── styles/                           # Tailwind CSS and theme configuration
-└── main.tsx                          # Application entry point
-```
-
----
-
-## Acknowledgements
-
-- UI primitives based on [shadcn/ui](https://ui.shadcn.com/) (licensed under MIT).
-
----
+- **Add entity** opens an editor for the entity name, weak status and attributes. Each attribute can have a data type and a primary key (PK), foreign key (FK) or unique (U) constraint. Enter foreign references as text, such as `Customers.id`. Select **Part of PK** to include an attribute in a composite key.
+- **Add relationship** becomes available with two entities. Choose the parent and child, a label and the cardinality at each end. A bar means exactly one. A circle with a crow's foot means zero or many. An identifying relationship uses a double line.
+- Drag a card header to move it or drag the background to pan. Use **+**, **−**, the zoom percentage and **Fit to view** to adjust the view.
+- Use the pencil or trash icon to edit or delete an entity. Removing an entity also removes its relationships. Click a connector or its label to edit or delete that relationship.
+- **Reset** clears the canvas. Undo and redo are available from the toolbar and with Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
+[MIT](LICENSE)

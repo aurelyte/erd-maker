@@ -1,17 +1,163 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ERD Maker</title>
-    <meta name="description" content="Interactive Entity Relationship Diagram builder using Crow's Foot notation." />
-    <style>
-      html, body { height: 100%; margin: 0; }
-      #root { height: 100%; }
-    </style>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERD Maker</title>
+  <meta name="description" content="Build entity relationship diagrams using Crow's Foot notation in your browser.">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="db" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5" rx="8" ry="3"/>
+      <path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="6" height="6" rx="1.5"/><rect x="16" y="15" width="6" height="6" rx="1.5"/>
+      <path d="M8 6h2q2 0 2 2v8q0 2 2 2h2"/>
+    </symbol>
+    <symbol id="table" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/>
+    </symbol>
+    <symbol id="example" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 6 6v2M9 5l-5 5 5 5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header>
+    <div class="brand"><span><svg><use href="#db"/></svg></span><h1>ERD Maker</h1></div>
+    <div class="history">
+      <button class="icon" id="undo-action" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg><use href="#undo"/></svg></button>
+      <button class="icon" id="redo-action" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg><use href="#undo"/></svg></button>
+    </div>
+    <div class="actions">
+      <button class="plain" id="clear" disabled><svg><use href="#reset"/></svg>Reset</button>
+      <button id="connect" title="Add at least two entities to connect them" disabled><svg><use href="#link"/></svg>Add relationship</button>
+      <button class="primary add" disabled><svg><use href="#plus"/></svg>Add entity</button>
+    </div>
+  </header>
+
+  <main aria-label="Diagram canvas">
+    <div id="scene">
+      <svg id="edges" aria-label="Relationships"></svg>
+      <div id="cards"></div>
+    </div>
+    <section id="welcome">
+      <img src="./diagram.svg" width="300" height="150" alt="">
+      <h2>Start your diagram</h2>
+      <p id="intro">Add your first entity or explore an example schema.</p>
+      <div>
+        <button class="primary add" disabled><svg><use href="#plus"/></svg>Add entity</button>
+        <button id="load" disabled><svg><use href="#example"/></svg>Load example</button>
+      </div>
+    </section>
+    <div class="zoom">
+      <button class="icon" id="less" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button class="plain" id="scale" title="Reset zoom">100%</button>
+      <button class="icon" id="more" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+      <button class="icon" id="fit" title="Fit to view" aria-label="Fit to view">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="stats" aria-live="polite">
+      <span><svg><use href="#table"/></svg><span id="entity-count">0 entities</span></span>
+      <span><svg><use href="#link"/></svg><span id="relation-count">0 relationships</span></span>
+    </div>
+    <button id="legend-toggle" class="plain" aria-expanded="false" aria-controls="legend">Legend</button>
+    <div id="legend">
+      <span><b class="pk">PK</b>Primary key</span>
+      <span><b class="fk">FK</b>Foreign key</span>
+      <span><b class="unique">U</b>Unique</span>
+      <span><i></i>Weak entity</span>
+      <span><svg viewBox="0 0 28 16" class="double"><path d="M1 6h26M1 10h26"/></svg>Identifying</span>
+      <span><svg viewBox="0 0 32 16"><path d="M1 8h30M6 2v12M31 2l-9 6 9 6"/></svg>One to many</span>
+    </div>
+  </footer>
+
+  <template id="card">
+    <article>
+      <div class="handle">
+        <svg><use href="#table"/></svg>
+        <strong></strong><small>Weak</small>
+        <button class="icon edit"><svg><use href="#edit"/></svg></button>
+        <button class="icon delete"><svg><use href="#trash"/></svg></button>
+      </div>
+      <div class="rows"></div>
+    </article>
+  </template>
+  <template id="attribute">
+    <div class="attribute">
+      <input class="field" placeholder="attribute_name" aria-label="Attribute name">
+      <input class="type" placeholder="Data type" aria-label="Data type">
+      <select class="kind" aria-label="Constraint">
+        <option value="normal">Attribute</option>
+        <option value="pk">Primary key</option>
+        <option value="fk">Foreign key</option>
+        <option value="unique">Unique</option>
+      </select>
+      <label class="check"><input type="checkbox" class="partial">Part of PK</label>
+      <button type="button" class="icon delete" aria-label="Remove attribute"><svg><use href="#trash"/></svg></button>
+      <input class="target" placeholder="Reference, e.g. CUSTOMERS.id" aria-label="Reference" hidden>
+    </div>
+  </template>
+  <dialog id="entity" aria-labelledby="entity-title">
+    <form>
+      <div class="heading">
+        <h2 id="entity-title"></h2>
+        <button class="icon cancel" type="button" aria-label="Close"><svg><use href="#close"/></svg></button>
+      </div>
+      <div class="fields">
+        <div class="name-row">
+          <label>Entity name<input id="entity-name" autofocus placeholder="e.g. CUSTOMERS"></label>
+          <label class="check"><input id="weak" type="checkbox">Weak entity</label>
+        </div>
+        <div class="heading">
+          <h3>Attributes</h3>
+          <button type="button" id="add-field"><svg><use href="#plus"/></svg>Add attribute</button>
+        </div>
+        <div id="attributes"></div>
+      </div>
+      <div class="buttons">
+        <button type="button" class="cancel">Cancel</button>
+        <button class="primary">Save entity</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="relationship" aria-labelledby="rel-title">
+    <form>
+      <div class="heading">
+        <h2 id="rel-title"></h2>
+        <button class="icon cancel" type="button" aria-label="Close"><svg><use href="#close"/></svg></button>
+      </div>
+      <div class="fields">
+        <label>Label<input id="rel-label" placeholder="e.g. places" autofocus></label>
+        <div class="pair">
+          <label>From (parent)<select id="from"></select></label>
+          <label>To (child)<select id="to"></select></label>
+          <label>From cardinality<select id="from-card"></select></label>
+          <label>To cardinality<select id="to-card"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="identifying">Identifying relationship (double line)</label>
+        <p id="warning" role="alert" hidden>Choose two different entities.</p>
+      </div>
+      <div class="buttons">
+        <button class="delete plain" id="delete-link" type="button">Delete</button>
+        <button type="button" class="cancel">Cancel</button>
+        <button class="primary" id="save-link">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
 </html>
