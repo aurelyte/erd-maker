@@ -76,6 +76,8 @@ footer {
   color: var(--muted); font-size: 12px; font-weight: 500; border-top: 1px solid var(--line);
 }
 footer span { gap: 7px; }
+.credit { gap: 4px; white-space: nowrap; }
+.credit strong { color: #695db3; font-weight: 600; }
 .stats, #legend { gap: 22px; }
 .stats svg:not(#edges) { color: #7e879e; }
 #legend-toggle { display: none; }
@@ -157,7 +159,7 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
 #warning { margin-top: 14px; }
 #delete-link { margin-right: auto; }
 
-@media (max-width: 1020px) {
+@media (max-width: 1100px) {
   #legend-toggle { display: flex; }
   #legend {
     display: none; position: absolute; bottom: 100%; right: 12px; background: white;
@@ -189,10 +191,13 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
   .buttons button { padding: 0 10px; }
 }
 @media (max-width: 400px) {
-  #export span { display: none; }
+  #export span, .stats svg { display: none; }
+  footer { font-size: 11px; }
+  .stats { gap: 8px; }
+  #legend-toggle { padding: 0 4px; font-size: 12px; }
 }
 @media (max-width: 375px) {
-  #clear svg, .actions #connect svg, .stats svg { display: none; }
+  #clear svg, .actions #connect svg { display: none; }
   .name-row { gap: 8px; }
   .pair { grid-template-columns: 1fr; }
 }
