@@ -44,6 +44,9 @@ h1 { font-size: 19px; letter-spacing: -.75px; }
 #redo-action svg { transform: scaleX(-1); }
 .actions { margin-left: auto; gap: 10px; }
 #clear { margin-right: 6px; }
+#export { margin-left: -12px; }
+#export:enabled { color: var(--accent); border-color: #c9c4fa; }
+#export:hover:enabled { background: #f3f1ff; }
 
 main {
   position: relative; overflow: hidden; flex: 1; isolation: isolate;
@@ -162,12 +165,13 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
   }
   #legend-toggle[aria-expanded=true] + #legend { display: grid; gap: 14px; }
 }
-@media (max-width: 730px) {
+@media (max-width: 880px) {
   header { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
   .brand img { width: 32px; height: 32px; }
   .history { margin-left: auto; padding: 0; }
   .history::before { display: none; }
-  .actions { width: 100%; gap: 6px; }
+  #export { margin-left: 0; font-size: 12px; padding: 0 10px; height: 34px; }
+  .actions { order: 1; width: 100%; gap: 6px; }
   .actions button { flex: 1; padding: 0 6px; font-size: 12px; gap: 5px; }
   #clear { margin: 0; flex: none; }
   footer { padding: 0 12px; }
@@ -183,6 +187,9 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
   .attribute .delete { grid-column: 3; grid-row: 1; }
   .target { grid-column: 1 / -1; }
   .buttons button { padding: 0 10px; }
+}
+@media (max-width: 400px) {
+  #export span { display: none; }
 }
 @media (max-width: 375px) {
   #clear svg, .actions #connect svg, .stats svg { display: none; }

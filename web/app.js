@@ -1,5 +1,6 @@
 import { editEntity, editRelationship } from "./editors.js";
-import { position, renderCards, renderLinks } from "./render.js";
+import { exportPNG } from "./export.js";
+import { diagramBounds, position, renderCards, renderLinks } from "./render.js";
 
 const $ = selector => document.querySelector(selector);
 const canvas = $("main");
@@ -36,6 +37,7 @@ function change(action, data) {
 }
 
 let state;
+let exporting = false;
 let zoom = 1, left = 0, top = 0;
 
 function transform() {
@@ -49,15 +51,12 @@ function transform() {
 }
 
 function fit() {
-  const nodes = [...cards.children];
-  if (!nodes.length) {
+  const bounds = diagramBounds();
+  if (!bounds) {
     zoom = 1;
     left = top = 0;
   } else {
-    const x = Math.min(...nodes.map(n => n.offsetLeft));
-    const y = Math.min(...nodes.map(n => n.offsetTop));
-    const w = Math.max(...nodes.map(n => n.offsetLeft + n.offsetWidth)) - x;
-    const h = Math.max(...nodes.map(n => n.offsetTop + n.offsetHeight)) - y;
+    const { x, y, width: w, height: h } = bounds;
     zoom = Math.min(1, (canvas.clientWidth - 48) / w, (canvas.clientHeight - 100) / h);
     zoom = Math.max(0.05, zoom);
     left = (canvas.clientWidth - w * zoom) / 2 - x * zoom;
@@ -87,6 +86,7 @@ function commit(action, data) {
   const links = state.relationships.length;
   $("#welcome").hidden = count > 0;
   $("#clear").disabled = !count;
+  $("#export").disabled = exporting || !count;
   $("#connect").disabled = count < 2;
   $("#connect").title = count < 2 ? "Add at least two entities to connect them" : "Connect two entities";
   $("#undo-action").disabled = !state.canUndo;
@@ -103,6 +103,19 @@ for (const button of document.querySelectorAll(".add")) {
 $("#load").disabled = false;
 $("#load").onclick = () => commit("example");
 $("#clear").onclick = () => commit("reset");
+$("#export").onclick = async () => {
+  exporting = true;
+  $("#export").disabled = true;
+  try {
+    await exportPNG();
+  } catch (error) {
+    console.error(error);
+    alert("Could not export the PNG. Try moving the entities closer together and export again.");
+  } finally {
+    exporting = false;
+    $("#export").disabled = !state.entities.length;
+  }
+};
 $("#connect").onclick = () => editRelationship(commit, state.entities);
 $("#undo-action").onclick = () => commit("undo");
 $("#redo-action").onclick = () => commit("redo");

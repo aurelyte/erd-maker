@@ -39,15 +39,32 @@ export function renderCards(state) {
       if (a.type) row.append(text("span", a.type));
       rows.append(row);
     }
-    if (!rows.children.length) rows.append(text("div", "No attributes", "row"));
+    if (!rows.children.length) {
+      const placeholder = text("div", "", "row");
+      placeholder.append(text("span", "No attributes"));
+      rows.append(placeholder);
+    }
     for (const row of rows.children) row.style.height = state.rowHeight + "px";
     return card;
   });
   document.querySelector("#cards").replaceChildren(...cards);
 }
 
+export function diagramBounds() {
+  const boxes = Array.from(document.querySelectorAll("#cards article"), card => ({
+    x: card.offsetLeft, y: card.offsetTop, width: card.offsetWidth, height: card.offsetHeight,
+  }));
+  if (!boxes.length) return null;
+  const edges = document.querySelector("#edges");
+  if (edges.childElementCount) boxes.push(edges.getBBox());
+  const x = Math.min(...boxes.map(box => box.x));
+  const y = Math.min(...boxes.map(box => box.y));
+  const width = Math.max(...boxes.map(box => box.x + box.width)) - x;
+  const height = Math.max(...boxes.map(box => box.y + box.height)) - y;
+  return { x, y, width, height };
+}
 
-function svg(name, attrs) {
+export function svg(name, attrs) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", name);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
   return node;

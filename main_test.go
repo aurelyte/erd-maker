@@ -12,7 +12,7 @@ func TestStaticBuild(t *testing.T) {
 		t.Fatal(err)
 	}
 	site := http.FileServer(http.Dir(dir))
-	for _, path := range []string{"/", "/diagram.wasm", "/wasm_exec.js", "/style.css", "/app.js", "/editors.js", "/render.js", "/diagram.svg", "/icon.svg"} {
+	for _, path := range []string{"/", "/diagram.wasm", "/wasm_exec.js", "/style.css", "/app.js", "/editors.js", "/export.js", "/render.js", "/diagram.svg", "/icon.svg"} {
 		response := httptest.NewRecorder()
 		site.ServeHTTP(response, httptest.NewRequest("GET", path, nil))
 		if response.Code != http.StatusOK || response.Body.Len() == 0 {
