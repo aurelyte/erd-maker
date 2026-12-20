@@ -1,16 +1,43 @@
 # ERD Maker
 
-Build entity relationship diagrams in your browser using Crow's Foot notation. Start with a blank canvas or choose **Load example** to explore a small order schema. Your diagram lives in the current tab and is cleared when you reload.
+Design entity relationship diagrams in your browser using Crow's Foot notation. Start with a blank canvas or select **Load example** to explore how customers, orders, and order items fit together.
+
+![ERD Maker showing three connected entities, the Export PNG button, and the notation legend](docs/erd-maker.png)
+
+[View the example diagram exported as a PNG](docs/orders.png)
 
 ## Run locally
 
-Install Go 1.24 or newer and run the following command from the repository root.
+Install Go 1.24 or newer and run this command from the repository root.
 
 ```sh
 go run .
 ```
 
-Open [localhost:8080](http://127.0.0.1:8080). Restart the command to rebuild after edits. Use `go run . -addr 127.0.0.1:9000` to select a different port.
+Open [the editor on localhost](http://127.0.0.1:8080). Restart the command to rebuild after source changes. To choose another port, use `go run . -addr 127.0.0.1:9000`.
+
+The app uses Go's standard library and native browser APIs. Go is the only build dependency.
+
+## Using the editor
+
+| Action | How it works |
+| --- | --- |
+| Create an entity | Select **Add entity**, enter a name, and add attributes with optional data types. Mark a weak entity to give it a dashed outline. |
+| Define keys | Choose primary key (PK), foreign key (FK), or unique (U). Enter foreign references such as `Customers.id`. Use **Part of PK** for composite keys. |
+| Connect entities | With at least two entities, select **Add relationship**. Choose a parent, child, label, and cardinality at each end. A bar means exactly one. A circle with a crow's foot means zero or many. Identifying relationships use a double line. |
+| Arrange the diagram | Drag a card header to move it. Drag the background to pan. Use **+** and **−** to zoom, the percentage to return to 100%, or **Fit to view** to see the whole diagram. |
+| Edit or delete | Use a card's pencil or trash icon. Deleting an entity also removes its relationships. Select a connector or its label to edit or delete that relationship. |
+| Undo or redo | Use the toolbar, **Ctrl/Cmd+Z** to undo, or **Ctrl/Cmd+Shift+Z** to redo. **Reset** clears the canvas and can also be undone. |
+
+On narrow screens the editor places new entities in a single column. Tap **Legend** in the footer to see the notation guide.
+
+## Export a PNG
+
+Select **Export PNG** in the toolbar to download `erd.png`. On small phones, tap the download icon. Export becomes available after you add the first entity.
+
+The image includes the entire diagram on a white background, even when cards are outside your current view. The grid, editing controls, and **by aurelyte** footer stay in the editor. The browser renders at 2× resolution when possible and scales large diagrams down to fit within 8,192 pixels per side and 16 megapixels total.
+
+**Reloading or closing the tab clears your work.** The diagram and undo history live in browser memory. PNG export saves an image for sharing, and the editor cannot reopen it as an editable diagram.
 
 ## Build and test
 
@@ -21,17 +48,14 @@ GOOS=js GOARCH=wasm go vet ./cmd/wasm
 go run . -build
 ```
 
-The build writes a static site to `build/`. Deploy its contents together over HTTPS, with `application/wasm` as the MIME type for `.wasm`. Enable compression on the host to reduce the initial download. Opening the HTML file directly from disk will prevent the browser from loading the module.
+The build writes a static site to `build/`. Deploy the contents together over HTTPS and serve `.wasm` files as `application/wasm`. Enable compression on the host to reduce the initial download. Use a web server to load the WebAssembly module.
 
-The project uses only Go's standard library and native browser APIs. The Go package in `internal/diagram` manages the schema, validation, undo history, layout and connector geometry. The WebAssembly entry point in `cmd/wasm` runs that code inside the browser. HTML, CSS and JavaScript in `web/` handle forms, pointer input and SVG rendering. The local server only serves static files.
+## Project structure
 
-## Using the editor
-
-- **Add entity** opens an editor for the entity name, weak status and attributes. Each attribute can have a data type and a primary key (PK), foreign key (FK) or unique (U) constraint. Enter foreign references as text, such as `Customers.id`. Select **Part of PK** to include an attribute in a composite key.
-- **Add relationship** becomes available with two entities. Choose the parent and child, a label and the cardinality at each end. A bar means exactly one. A circle with a crow's foot means zero or many. An identifying relationship uses a double line.
-- Drag a card header to move it or drag the background to pan. Use **+**, **−**, the zoom percentage and **Fit to view** to adjust the view.
-- Use the pencil or trash icon to edit or delete an entity. Removing an entity also removes its relationships. Click a connector or its label to edit or delete that relationship.
-- **Reset** clears the canvas. Undo and redo are available from the toolbar and with Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z.
+- [internal/diagram](internal/diagram) contains the Go model, validation, undo history, card placement, connector geometry, and tests.
+- [cmd/wasm](cmd/wasm) runs the diagram engine in the browser through WebAssembly.
+- [web](web) contains the HTML, CSS, and JavaScript for the editors, pointer controls, SVG connectors, and local PNG export.
+- [main.go](main.go) builds the site and serves static files locally. Diagram data stays in the browser.
 
 ## License
 
