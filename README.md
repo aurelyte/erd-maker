@@ -4,7 +4,7 @@
 
 Design entity relationship diagrams in your browser using Crow's Foot notation. Start with a blank canvas or select **Load example** to explore how customers, orders, and order items fit together.
 
-![ERD Maker showing three connected entities, the Export PNG button, and the notation legend](docs/erd-maker.png)
+![ERD Maker showing the EN/ID switch, three connected entities, and the Export PNG button](docs/erd-maker.png)
 
 [View the example diagram exported as a PNG](docs/orders.png)
 
@@ -21,6 +21,10 @@ Open [the editor on localhost](http://127.0.0.1:8080). Restart the command to re
 The app uses Go's standard library and native browser APIs. Go is the only build dependency.
 
 ## Using the editor
+
+The editor starts in English. Select **ID** for Bahasa Indonesia or **EN** for English. The browser remembers your choice when local storage is available.
+
+Switching languages keeps your diagram, view, and undo history intact. **Load example** uses the selected language for the new schema. Existing names and relationship labels stay as written.
 
 | Action | How it works |
 | --- | --- |
