@@ -1,3 +1,7 @@
-node_modules/
-dist/
+/build/
+/erd-maker
 .env
+
+# Ignore existing local output from the old Vite build.
+/dist/
+/node_modules/

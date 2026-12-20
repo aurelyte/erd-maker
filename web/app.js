@@ -1,4 +1,3 @@
-import { change } from "./diagram.ts";
 import { editEntity, editRelationship } from "./editors.js";
 import { position, renderCards, renderLinks } from "./render.js";
 
@@ -6,6 +5,36 @@ const $ = selector => document.querySelector(selector);
 const canvas = $("main");
 const cards = $("#cards");
 const scene = $("#scene");
+
+async function loadEditor() {
+  const go = new Go();
+  const response = await fetch("./diagram.wasm");
+  if (!response.ok) throw new Error("Failed to download the editor");
+  const { instance } = response.headers.get("content-type") === "application/wasm"
+    ? await WebAssembly.instantiateStreaming(response, go.importObject)
+    : await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
+  go.run(instance).catch(showError);
+}
+
+function showError(error) {
+  console.error(error);
+  $("#intro").textContent = "Could not start the editor. Reload the page to try again.";
+}
+
+try {
+  await loadEditor();
+  $("#intro").textContent = "Add your first entity or explore an example schema.";
+} catch (error) {
+  showError(error);
+  throw error;
+}
+
+function change(action, data) {
+  const result = globalThis.editDiagram(JSON.stringify({ action, ...data }));
+  if (result instanceof Error) throw result;
+  return JSON.parse(result);
+}
+
 let state;
 let zoom = 1, left = 0, top = 0;
 
@@ -50,6 +79,7 @@ function commit(action, data) {
   const columns = canvas.clientWidth < 660 ? 1 : 3;
   if (action === "example") data = { columns };
   if (action === "entity") data = { columns, entity: data };
+  if (action === "relationship") data = { relationship: data };
   state = change(action, data);
   renderCards(state);
   renderLinks(state.relationships);

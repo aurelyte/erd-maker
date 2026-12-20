@@ -4,16 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERD Maker</title>
+  <link rel="icon" href="./icon.svg">
   <meta name="description" content="Build entity relationship diagrams using Crow's Foot notation in your browser.">
-  <link rel="stylesheet" href="./src/style.css">
-  <script type="module" src="./src/app.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./wasm_exec.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="db" viewBox="0 0 24 24">
-      <ellipse cx="12" cy="5" rx="8" ry="3"/>
-      <path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>
-    </symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="link" viewBox="0 0 24 24">
       <rect x="2" y="3" width="6" height="6" rx="1.5"/><rect x="16" y="15" width="6" height="6" rx="1.5"/>
@@ -34,7 +32,7 @@
   </svg>
 
   <header>
-    <div class="brand"><span><svg><use href="#db"/></svg></span><h1>ERD Maker</h1></div>
+    <div class="brand"><img src="./icon.svg" width="36" height="36" alt=""><h1>ERD Maker</h1></div>
     <div class="history">
       <button class="icon" id="undo-action" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg><use href="#undo"/></svg></button>
       <button class="icon" id="redo-action" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg><use href="#undo"/></svg></button>
@@ -54,7 +52,7 @@
     <section id="welcome">
       <img src="./diagram.svg" width="300" height="150" alt="">
       <h2>Start your diagram</h2>
-      <p id="intro">Add your first entity or explore an example schema.</p>
+      <p id="intro" role="status">Loading the diagram editor…</p>
       <div>
         <button class="primary add" disabled><svg><use href="#plus"/></svg>Add entity</button>
         <button id="load" disabled><svg><use href="#example"/></svg>Load example</button>

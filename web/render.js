@@ -17,7 +17,7 @@ export function renderCards(state) {
     card.dataset.id = entity.id;
     card.classList.toggle("weak", !!entity.weak);
     position(card, entity);
-    card.style.width = entity.width + "px";
+    card.style.width = state.width + "px";
     const handle = card.querySelector(".handle");
     handle.style.height = state.headerHeight + "px";
     handle.querySelector("strong").textContent = entity.name;

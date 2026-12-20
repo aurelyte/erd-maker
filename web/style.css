@@ -38,8 +38,6 @@ header, .brand, .history, .actions, .zoom, footer, footer span, .stats, #legend,
 }
 header { padding: 15px 26px; border-bottom: 1px solid var(--line); gap: 22px; }
 .brand { gap: 11px; }
-.brand span { display: grid; place-items: center; background: var(--accent); color: white; border-radius: 10px; width: 36px; height: 36px; }
-.brand svg:not(#edges) { width: 23px; height: 23px; }
 h1 { font-size: 19px; letter-spacing: -.75px; }
 .history { gap: 3px; position: relative; padding-left: 18px; }
 .history::before, #fit::before { content: ""; position: absolute; left: 0; width: 1px; height: 22px; background: var(--line); }
@@ -166,7 +164,7 @@ input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; heig
 }
 @media (max-width: 730px) {
   header { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
-  .brand span { width: 32px; height: 32px; }
+  .brand img { width: 32px; height: 32px; }
   .history { margin-left: auto; padding: 0; }
   .history::before { display: none; }
   .actions { width: 100%; gap: 6px; }
